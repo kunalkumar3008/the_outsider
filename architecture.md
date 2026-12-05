@@ -1,87 +1,86 @@
-# initialization
+
+# Architecture – The Outsider
+
+## 1. Overview
+
+`the_outsider` is a Python-based social deduction game where four AI agents interact using locally hosted LLMs through Ollama.
+
+The project explores multi-agent interaction, decision-making, and social deduction.
+
+## 2. Game Execution Flow
+
+```mermaid
 flowchart TD
-    A([Start Game]) --> B[Load Configuration]
+    A([Start]) --> B[Load Configuration]
     B --> C[Initialize Ollama / Qwen]
     C --> D[Create Four Agents]
     D --> E[Assign Roles]
-    E --> F[Three Insiders Receive Secret Word]
-    E --> G[One Outsider Does Not Receive Secret]
+    E --> F[Initialize Agent Context]
+    F --> G[Discussion]
+    G --> H[LLM Generates Responses]
+    H --> I[Exchange Messages]
+    I --> J{Discussion Complete?}
+    J -->|No| G
+    J -->|Yes| K[Voting]
+    K --> L[Process Votes]
+    L --> M[Determine Winner]
+    M --> N[Log Results]
+    N --> O([End])
+```
 
-    F --> H[Initialize Individual Agent Memories]
-    G --> H
+## 3. Agent Interaction
 
-    H --> I[Start Discussion]
-    I --> J[Agents Generate Messages Using LLM]
-    J --> K[Private Messages Exchanged]
-    K --> L[Update Individual Histories]
-    L --> M[Update Beliefs and Trust]
-    M --> N{Discussion Complete?}
-    N -->|No| I
-    N -->|Yes| O[Each Agent Casts Vote]
-    O --> P[Validate and Count Votes]
-    P --> Q{Outsider Identified?}
-
-    Q -->|No| R[Insiders Win]
-    Q -->|Yes| S[Outsider Gets Chance to Guess Secret]
-    S --> T{Correct Guess?}
-    T -->|Yes| U[Outsider Wins]
-    T -->|No| V[Insiders Win]
-
-    R --> W[Calculate Scores and Log Results]
-    U --> W
-    V --> W
-    W --> X([End Game])
-    
-    
-# interaction
-
+```mermaid
 flowchart TB
     GE[Game Engine]
 
     subgraph Agents["Four Independent Agents"]
-        A[Alex]
-        B[Sam]
-        C[Jordan]
-        D[Taylor]
+        A[Agent 1]
+        B[Agent 2]
+        C[Agent 3]
+        D[Agent 4]
     end
 
-    subgraph Internal["Each Agent's Internal State"]
-        P[Role and Available Information]
-        H[Individual Message History]
-        M[Beliefs and Trust]
-        PR[Prompt Construction]
-    end
-
-    subgraph LLM["Local LLM Execution"]
-        O[Ollama]
-        Q[Qwen Model]
-        O --> Q
-    end
-
-    GE --> A
-    GE --> B
-    GE --> C
-    GE --> D
-
-    A --> P
+    A --> P[Agent Context]
     B --> P
     C --> P
     D --> P
 
-    P --> H
-    H --> M
-    M --> PR
+    P --> O[Ollama]
+    O --> Q[Qwen Model]
+    Q --> R[Generated Responses]
+    R --> S[Message Exchange]
+    S --> GE
 
-    PR --> O
-    Q --> RESP[Generated Agent Response]
+    GE --> Agents
+    GE --> V[Voting and Game Rules]
+    V --> W[Game Outcome]
+```
 
-    RESP --> COMM[Private Message System]
-    COMM --> A
-    COMM --> B
-    COMM --> C
-    COMM --> D
+## 4. Core Components
 
-    COMM --> GE
-    GE --> VOTE[Voting and Rule Validation]
-    VOTE --> GE
-    GE --> RESULT[Game Outcome and Scoring]
+| Component | Responsibility |
+|---|---|
+| Game Engine | Game state, rules and execution |
+| Agent | Individual agent behaviour and decisions |
+| Ollama | Local LLM execution |
+| Qwen | Response generation |
+| Communication | Agent message exchange |
+| Logging | Recording game events and results |
+
+## 5. Execution Flow
+
+1. Initialize the game and load configuration.
+2. Create agents and assign roles.
+3. Agents interact through LLM-generated responses.
+4. Messages and agent context are updated.
+5. Agents vote and the game engine determines the outcome.
+6. Results are recorded.
+
+## 6. Design
+
+- **Modularity:** Game logic and agent behaviour are separated.
+- **Local Execution:** Models run locally through Ollama.
+- **Model Flexibility:** Different LLMs can be experimented with.
+- **Observability:** Logs help analyse agent interactions and decisions.
+
